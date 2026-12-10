@@ -1,0 +1,14 @@
+name: spin_app
+description: Masa tenisi spin ve hiz olcer
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  spin_native:
+    path: packages/spin_native
+  shared_preferences: ^2.2.0
+flutter:
+  uses-material-design: true
