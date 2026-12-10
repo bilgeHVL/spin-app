@@ -1,0 +1,38 @@
+name: ios-ipa
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Proje iskeleti
+        run: |
+          flutter --version
+          flutter create --platforms=ios --org com.spinapp --project-name spin_app build_app
+          cp app/pubspec.yaml build_app/pubspec.yaml
+          rm -rf build_app/lib build_app/test
+          cp -R app/lib build_app/lib
+          cp -R packages build_app/packages
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Top hareketini olcmek icin kamera gerekli" build_app/ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :io.flutter.embedded_views_preview bool true" build_app/ios/Runner/Info.plist
+      - name: Derle
+        run: |
+          cd build_app
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - name: IPA paketle
+        run: |
+          cd build_app/build/ios/iphoneos
+          mkdir Payload
+          cp -R Runner.app Payload/
+          zip -qr "$GITHUB_WORKSPACE/SpinApp.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpinApp-ipa
+          path: SpinApp.ipa
