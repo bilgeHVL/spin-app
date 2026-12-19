@@ -1,0 +1,15 @@
+name: spin_native
+description: Spin/hiz cekirdegi ve iOS kamera katmani
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: SpinNativePlugin
