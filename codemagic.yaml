@@ -1,32 +1,59 @@
+# Codemagic: repo kökündeki bu dosyayı okur. Her iş akışı ayrı başlatılır (Start new build > iş akışını seç).
 workflows:
   ios-ipa:
-    name: SpinApp iOS
+    name: iPhone / iPad (IPA)
     instance_type: mac_mini_m2
-    max_build_duration: 45
+    max_build_duration: 60
     environment:
       flutter: stable
       xcode: latest
     scripts:
-      - name: Proje iskeleti
-        script: |
-          flutter --version
-          flutter create --platforms=ios --org com.spinapp --project-name spin_app build_app
-          cp app/pubspec.yaml build_app/pubspec.yaml
-          rm -rf build_app/lib build_app/test
-          cp -R app/lib build_app/lib
-          cp -R packages build_app/packages
-          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Top hareketini olcmek icin kamera gerekli" build_app/ios/Runner/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :io.flutter.embedded_views_preview bool true" build_app/ios/Runner/Info.plist
+      - name: Hazırla ve denetle
+        script: bash ci/prepare.sh ios
       - name: Derle
         script: |
           cd build_app
-          flutter pub get
           flutter build ios --release --no-codesign
       - name: IPA paketle
         script: |
           cd build_app/build/ios/iphoneos
-          mkdir Payload
+          rm -rf Payload && mkdir Payload
           cp -R Runner.app Payload/
           zip -qr "$CM_BUILD_DIR/SpinApp.ipa" Payload
     artifacts:
       - SpinApp.ipa
+
+  android-apk:
+    name: Android (APK)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      java: 17
+    scripts:
+      - name: Hazırla ve denetle
+        script: bash ci/prepare.sh android
+      - name: Derle
+        script: |
+          cd build_app
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk "$CM_BUILD_DIR/SpinApp.apk"
+    artifacts:
+      - SpinApp.apk
+
+  windows-exe:
+    name: Windows (zip)
+    instance_type: windows_x2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+    scripts:
+      - name: Hazırla ve denetle
+        script: bash ci/prepare.sh windows
+      - name: Derle ve paketle
+        script: |
+          cd build_app
+          flutter build windows --release
+          powershell -Command "Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath $env:CM_BUILD_DIR/SpinApp-Windows.zip -Force"
+    artifacts:
+      - SpinApp-Windows.zip
